@@ -177,3 +177,19 @@ full-stack/
 | NFR-4 | После пересоздания контейнеров без удаления томов записи и вложения остаются доступны. | Обязательно | Нужно доработать |
 | NFR-5 | Сборка и автоматические тесты backend и frontend проходят в GitHub Actions для PR. | Обязательно | Уже есть |
 
+
+## ЛР № 4. Автоматические проверки контракта
+
+Из корня проекта в PowerShell (Python 3.11):
+
+```powershell
+python -m pip install -r backend/requirements.txt
+python -m pip install pytest pytest-cov pytest-asyncio
+$env:DATABASE_URL = 'sqlite://'
+$env:OPENWEATHER_API_KEY = 'fake_key'
+python -m pytest tests/integration/test_entry_contract.py -v
+```
+
+Тесты проверяют POST /api/v1/entries/ по контракту ЛР № 3: создание записи (201) и отклонение слишком короткого текста (422). Используется тестовая SQLite, внешний погодный сервис не вызывается. Запускать в рабочей копии без ценных данных в файле test.db: существующие тестовые fixtures пересоздают его таблицы.
+
+GitHub Actions запускает проверки при открытии и обновлении PR в main. Дополнительная проверка — сборка Docker-образов (`docker compose build`).

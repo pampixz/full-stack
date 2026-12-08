@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
 
 jobs:
   backend-and-frontend-checks:
@@ -21,6 +23,12 @@ jobs:
         run: |
           pip install -r backend/requirements.txt
           pip install pytest pytest-cov pytest-asyncio
+
+      - name: Run entry contract tests
+        env:
+          DATABASE_URL: sqlite:////tmp/test.db
+          OPENWEATHER_API_KEY: fake_key
+        run: python -m pytest tests/integration/test_entry_contract.py -v
 
       - name: Run backend tests
         env:
