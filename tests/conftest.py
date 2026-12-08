@@ -67,3 +67,8 @@ def client(db_session):
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()
+
+@pytest.fixture(autouse=True)
+def isolate_uploads(tmp_path, monkeypatch):
+    from backend.app.api.v1 import entry_files
+    monkeypatch.setattr(entry_files, "UPLOAD_DIR", str(tmp_path / "uploads"))
