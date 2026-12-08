@@ -1,51 +1,7 @@
 import { Link } from "react-router-dom";
-import { useEffect, useState } from "react";
 import Seo from "../shared/Seo";
-import { api } from "../shared/api";
-
-type WeatherData = {
-  city: string;
-  country: string;
-  temperature: number;
-  feels_like: number;
-  description: string;
-  humidity: number;
-  wind_speed: number;
-  icon: string;
-};
 
 export default function Home() {
-  const [weather, setWeather] = useState<WeatherData | null>(null);
-  const [loadingWeather, setLoadingWeather] = useState(true);
-  const [weatherError, setWeatherError] = useState<string | null>(null);
-
-  useEffect(() => {
-    loadWeather();
-  }, []);
-
-  const loadWeather = async () => {
-    try {
-      setLoadingWeather(true);
-      setWeatherError(null);
-
-      const res = await api.get("/weather", {
-        params: {
-          city: "Moscow",
-        },
-      });
-
-      setWeather(res.data);
-    } catch (err: any) {
-      console.error("Weather error:", err);
-      setWeatherError(
-        err?.response?.data?.detail || "Не удалось получить данные о погоде"
-      );
-      setWeather(null);
-    } finally {
-      setLoadingWeather(false);
-    }
-  };
-
   return (
     <section>
       <Seo
@@ -80,32 +36,7 @@ export default function Home() {
         </p>
       </header>
 
-      <section className="card" style={{ marginBottom: 20 }}>
-        <h2 style={{ marginTop: 0 }}>Погода в Москве</h2>
 
-        {loadingWeather && <p>Загрузка данных о погоде...</p>}
-
-        {!loadingWeather && weatherError && (
-          <div>
-            <p className="muted">Не удалось получить актуальную погоду.</p>
-            <p className="muted">{weatherError}</p>
-          </div>
-        )}
-
-        {!loadingWeather && !weatherError && weather && (
-          <div>
-            <p>
-              <strong>{weather.city}</strong>
-              {weather.country ? `, ${weather.country}` : ""}
-            </p>
-            <p>Температура: {weather.temperature}°C</p>
-            <p>Ощущается как: {weather.feels_like}°C</p>
-            <p>Состояние: {weather.description}</p>
-            <p>Влажность: {weather.humidity}%</p>
-            <p>Скорость ветра: {weather.wind_speed} м/с</p>
-          </div>
-        )}
-      </section>
 
       <section>
         <h2>Основные возможности</h2>

@@ -46,7 +46,7 @@ docker compose up --build app
 
 Тесты завершаются самостоятельно; успешный запуск — код 0 и отсутствие failed. Приложение: http://localhost:8088. Откройте интерфейс и войдите в аккаунт. Дополнительные frontend-тесты: `docker compose run --build --rm -T frontend-tests`.
 
-Для остановки в другом терминале: `docker compose down`. Не используйте `-v`, если нужно сохранить данные. Ключ OpenWeather необязателен для основных сценариев. [Инструкция выпуска](docs/05-deployment.md), [таблица проверок](docs/04-testing.md).
+Для остановки в другом терминале: `docker compose down`. Не используйте `-v`, если нужно сохранить данные. [Инструкция выпуска](docs/05-deployment.md), [таблица проверок](docs/04-testing.md).
 
 ## ЛР № 1. Проверка воспроизводимости запуска
 
@@ -161,11 +161,10 @@ full-stack/
 python -m pip install -r backend/requirements.txt
 python -m pip install pytest pytest-cov pytest-asyncio
 $env:DATABASE_URL = 'sqlite://'
-$env:OPENWEATHER_API_KEY = 'fake_key'
 python -m pytest tests/integration/test_entry_contract.py -v
 ```
 
-Тесты проверяют POST /api/v1/entries/ по контракту ЛР № 3: создание записи (201) и отклонение слишком короткого текста (422). Используется тестовая SQLite, внешний погодный сервис не вызывается. Запускать в рабочей копии без ценных данных в файле test.db: существующие тестовые fixtures пересоздают его таблицы.
+Тесты проверяют POST /api/v1/entries/ по контракту ЛР № 3: создание записи (201) и отклонение слишком короткого текста (422). Используется тестовая SQLite. Запускать в рабочей копии без ценных данных в файле test.db: существующие тестовые fixtures пересоздают его таблицы.
 
 GitHub Actions запускает проверки при открытии и обновлении PR в main. Дополнительная проверка — сборка Docker-образов. В ЛР6 запуск тестов перенесён в Docker Compose.
 
