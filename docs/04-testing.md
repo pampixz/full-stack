@@ -12,7 +12,6 @@
 
 ```powershell
 $env:DATABASE_URL = "sqlite://"
-$env:OPENWEATHER_API_KEY = "fake_key"
 python -m pytest tests/integration/test_entry_tag_filter.py tests/integration/test_entry_contract.py tests/integration/test_entries_endpoints.py -v
 ```
 

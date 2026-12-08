@@ -20,3 +20,5 @@
 
 ## ЛР № 6
 - Единый Compose для приложения и тестов, постоянный том вложений, контейнерный CI и инструкция выпуска.
+
+- Removed unused external integration and updated documentation and tests.

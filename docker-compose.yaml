@@ -21,7 +21,6 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: mysql+pymysql://root:root@db:3306/mood_diary
-      OPENWEATHER_API_KEY: ${OPENWEATHER_API_KEY:-}
     volumes:
       - attachments:/srv/uploads/entries
     healthcheck:
@@ -57,7 +56,6 @@ services:
     profiles: [test]
     environment:
       DATABASE_URL: sqlite://
-      OPENWEATHER_API_KEY: fake_key
     command: ["python", "-m", "pytest", "tests", "-v"]
   frontend-tests:
     build:

@@ -8,7 +8,6 @@ from .api.v1.auth import router as auth_router
 from .api.v1.meeting import router as meet_router
 from .api.v1.admin import router as admin_router
 from .api.v1.entry_files import router as entry_files_router
-from .api.v1.weather import router as weather_router
 
 from backend.app.db.database import engine, Base
 
@@ -80,7 +79,6 @@ app.include_router(auth_router, prefix="/api/v1")
 app.include_router(meet_router, prefix="/api/v1")
 app.include_router(admin_router, prefix="/api/v1")
 app.include_router(entry_files_router, prefix="/api/v1")
-app.include_router(weather_router, prefix="/api/v1")
 
 
 Base.metadata.create_all(bind=engine)
