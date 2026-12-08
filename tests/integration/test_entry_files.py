@@ -123,3 +123,21 @@ def test_upload_invalid_file_type(client):
 
     assert response.status_code == 400
     assert response.json()["detail"] == "Недопустимый тип файла"
+
+def test_attachment_limits_and_access(client):
+    owner = register_and_login(client, "release-owner@example.com")
+    other = register_and_login(client, "release-other@example.com")
+    entry_id = create_entry(client, owner)
+    url = f"/api/v1/entry-files/{entry_id}"
+    content = b"a" * (5 * 1024 * 1024)
+    response = client.post(url, headers=owner, files={"uploaded_file": ("limit.txt", content, "text/plain")})
+    assert response.status_code == 200
+    file_id = response.json()["id"]
+    download = f"/api/v1/entry-files/download/{file_id}"
+    assert client.get(download, headers=owner).content == content
+    assert client.get(download, headers=other).status_code == 404
+    assert client.get(url, headers=other).status_code == 404
+    assert client.delete(f"/api/v1/entry-files/{file_id}", headers=other).status_code == 404
+    assert client.post(url, headers=owner, files={"uploaded_file": ("large.txt", content + b"a", "text/plain")}).status_code == 400
+    assert client.delete(f"/api/v1/entry-files/{file_id}", headers=owner).status_code == 200
+    assert client.get(download, headers=owner).status_code == 404

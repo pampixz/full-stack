@@ -5,3 +5,8 @@ node_modules
 .git
 .gitignore
 dist
+full-stack-main
+uploads
+test.db
+.venv
+.pytest_cache

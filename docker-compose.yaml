@@ -1,69 +1,71 @@
 services:
   db:
     image: mysql:8.4.13
-    container_name: mood-db
-    restart: always
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: mood_diary
-    ports:
-      - "3307:3306"
     volumes:
       - db_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
-      interval: 10s
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-proot"]
+      interval: 5s
       timeout: 5s
-      retries: 10
+      retries: 20
       start_period: 20s
-
   backend:
     build:
       context: .
       dockerfile: backend/Dockerfile
-    container_name: mood-backend
-    restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
     environment:
       DATABASE_URL: mysql+pymysql://root:root@db:3306/mood_diary
       OPENWEATHER_API_KEY: ${OPENWEATHER_API_KEY:-}
-    ports:
-      - "8080:8080"
+    volumes:
+      - attachments:/srv/uploads/entries
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
-      interval: 10s
+      interval: 5s
       timeout: 5s
-      retries: 5
-
+      retries: 20
   frontend:
     build:
       context: .
       dockerfile: frontend/Dockerfile
-    container_name: mood-frontend
-    restart: unless-stopped
-    depends_on:
-      - backend
-    ports:
-      - "3000:80"
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
-      interval: 10s
+      interval: 5s
       timeout: 5s
-      retries: 5
-
-  proxy:
+      retries: 20
+  app:
     image: nginx:1.31.8-alpine
-    container_name: mood-proxy
-    restart: unless-stopped
     depends_on:
-      - frontend
-      - backend
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
     ports:
-      - "8088:80"
+      - "127.0.0.1:8088:80"
     volumes:
-      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf
-
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+  tests:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: tests
+    profiles: [test]
+    environment:
+      DATABASE_URL: sqlite://
+      OPENWEATHER_API_KEY: fake_key
+    command: ["python", "-m", "pytest", "tests", "-v"]
+  frontend-tests:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      target: build
+    profiles: [test]
+    command: ["npm", "test", "--", "--run"]
 volumes:
   db_data:
+  attachments:
