@@ -67,8 +67,7 @@ def get_all_entries(
         query = query.filter(EntryModel.text.ilike(f"%{q}%"))
 
     # --- фильтр по тегу ---
-    if tag:
-        query = query.filter(EntryModel.tags.ilike(f"%{tag}%"))
+    # Точное сравнение тегов выполняется после остальных SQL-фильтров.
 
     # --- фильтр по дате ---
     if date_from:
@@ -87,10 +86,16 @@ def get_all_entries(
     elif sort == "-text":
         query = query.order_by(EntryModel.text.desc())
 
-    total = query.count()
-
     offset = (page - 1) * page_size
-    entries = query.offset(offset).limit(page_size).all()
+    if tag:
+        wanted = tag.strip().casefold()
+        matched = [e for e in query.all()
+                   if any(t.casefold() == wanted for t in _tags_to_list(e.tags))]
+        total = len(matched)
+        entries = matched[offset:offset + page_size]
+    else:
+        total = query.count()
+        entries = query.offset(offset).limit(page_size).all()
 
     items = [
         EntryResponse(
