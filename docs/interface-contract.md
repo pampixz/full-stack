@@ -14,7 +14,7 @@
 Вызывающая сторона — frontend приложения после нажатия кнопки сохранения записи. Операцию также можно вызвать HTTP-клиентом.
 
 - Метод и путь: `POST /api/v1/entries/`.
-- Локальный адрес: `http://localhost:8080/api/v1/entries/`.
+- Локальный адрес: `http://localhost:8088/api/v1/entries/`.
 - Заголовки: `Content-Type: application/json`, `Authorization: Bearer <access_token>`.
 - Предусловия: backend и база данных доступны; действующий access-токен; право `entries:create` (есть у ролей user и admin).
 - Параметры пути и строки запроса не требуются.
@@ -53,7 +53,7 @@ HTTP `422 Unprocessable Entity` — ошибка валидации, напри�
 
 ```http
 POST /api/v1/entries/ HTTP/1.1
-Host: localhost:8080
+Host: localhost:8088
 Authorization: Bearer <access_token>
 Content-Type: application/json
 
@@ -77,7 +77,7 @@ Content-Type: application/json
 
 ```http
 POST /api/v1/entries/ HTTP/1.1
-Host: localhost:8080
+Host: localhost:8088
 Authorization: Bearer <access_token>
 Content-Type: application/json
 
