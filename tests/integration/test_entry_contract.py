@@ -17,7 +17,7 @@ def test_contract_create_entry(client, db_session):
     headers = auth_headers(client)
     payload = {"text": "Сегодня хорошее настроение", "tags": ["радость"]}
     response = client.post("/api/v1/entries/", json=payload, headers=headers)
-    assert response.status_code == 200
+    assert response.status_code == 201
     data = response.json()
     assert isinstance(data["id"], int)
     assert data["text"] == payload["text"]
@@ -39,4 +39,5 @@ def test_contract_reject_short_text(client, db_session):
         for error in response.json()["detail"]
     )
     assert db_session.query(Entry).count() == before
+
 
